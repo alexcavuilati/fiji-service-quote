@@ -77,9 +77,10 @@ export function QuoteForm({ settings, onSave }: QuoteFormProps) {
     if (!values.name.trim()) nextErrors.name = "fieldName";
     if (!values.phone.trim()) nextErrors.phone = "fieldPhone";
     else if (!phoneCheck.valid) nextErrors.phone = "fieldPhone";
+    if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = "fieldEmail";
     if (!values.town) nextErrors.town = "fieldTown";
     if (!values.serviceId) nextErrors.serviceId = "fieldService";
-    if (!Number.isFinite(enteredQuantity) || enteredQuantity < 1) nextErrors.quantity = "fieldQuantity";
+    if (!Number.isFinite(enteredQuantity) || enteredQuantity < 1 || Math.abs(enteredQuantity * 2 - Math.round(enteredQuantity * 2)) > 1e-8) nextErrors.quantity = "fieldQuantity";
     if (!values.preferredDate || values.preferredDate < todayString) nextErrors.preferredDate = "fieldDate";
     if (!values.address.trim()) nextErrors.address = "fieldAddress";
     setErrors(nextErrors);
@@ -144,7 +145,8 @@ export function QuoteForm({ settings, onSave }: QuoteFormProps) {
           </div>
           <div className="field">
             <label htmlFor="email">{t("email", lang)}</label>
-            <input id="email" name="email" type="email" autoComplete="email" value={values.email} onChange={(event) => update("email", event.target.value)} />
+            <input id="email" name="email" type="email" autoComplete="email" value={values.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
+            {fieldError("email", "fieldEmail")}
           </div>
           <div className="field">
             <label htmlFor="town">{t("town", lang)} <span aria-hidden="true">*</span></label>
